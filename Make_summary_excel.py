@@ -1,7 +1,10 @@
+#Virtual Environment: PPP_webapp
 import streamlit as st
 import pandas as pd
 import re
 from io import BytesIO
+import openpyxl
+import xlsxwriter
 
 st.set_page_config(page_title="Plate Mapper & Benchling Prep", layout="wide")
 
@@ -77,8 +80,10 @@ def process_excel(excel_file, plate_used: int) -> pd.DataFrame:
 def process_timepoints_and_benchling(timepoints_file, benchling_csv_file) -> pd.DataFrame:
     # Benchling CSV with columns: 'Reactor/Plate/Flask Number', 'Entity', 'Base Medium'
     bdf = pd.read_csv(benchling_csv_file)
-    df2 = bdf[['Reactor/Plate/Flask Number', 'Entity']]
-    df3 = bdf[['Reactor/Plate/Flask Number', 'Base Medium']]
+    #df2 = bdf[['Reactor/Plate/Flask Number', 'Entity']]
+    #df3 = bdf[['Reactor/Plate/Flask Number', 'Base Medium']]
+    df2 = bdf[['Reactor/Plate Number', 'Parent Culture']]
+    df3 = bdf[['Reactor/Plate Number', 'Medium']]
 
     dmb = dict(df2.values)
     dmb2 = dict(df3.values)
@@ -126,7 +131,7 @@ def process_timepoints_and_benchling(timepoints_file, benchling_csv_file) -> pd.
 
     csv_df = pd.DataFrame(data)
     if not csv_df.empty:
-        csv_df = csv_df[csv_df['Volume'] != '2.00']
+        #csv_df = csv_df[csv_df['Volume'] != '2.00']
         csv_df['Parent culture'] = csv_df['Reactor'].map(dmb)
         csv_df['Medium'] = csv_df['Reactor'].map(dmb2)
     return csv_df
